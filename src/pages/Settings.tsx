@@ -3,10 +3,13 @@ import {
   ArrowLeft,
   Building2,
   CheckCircle2,
+  Copy,
   Database,
   Download,
+  FolderOpen,
   HardDrive,
   Moon,
+  Plug,
   RefreshCw,
   ShieldCheck,
   Sparkles,
@@ -19,6 +22,7 @@ import {
 import { useFarm } from '../context/FarmContext';
 import { useT } from '../hooks/useT';
 import type { Currency, FarmSettings, Language } from '../types/farm';
+import type { BridgeStatus } from '../types/bridge';
 import { CURRENCY_META, downloadFile, formatMoney } from '../utils/format';
 import { downloadJson, ordersToCsv } from '../utils/exporters';
 import { Badge, Button, Card, Field, SectionTitle, Segmented, cn } from '../components/ui';
@@ -35,14 +39,16 @@ function SettingsSection({
   hint,
   icon,
   children,
+  className,
 }: {
   title: string;
   hint?: string;
   icon: React.ReactNode;
   children: React.ReactNode;
+  className?: string;
 }) {
   return (
-    <Card className="p-3.5 sm:p-4">
+    <Card className={cn('p-3.5 sm:p-4', className)}>
       <div className="mb-3 flex items-center gap-2">
         <span className="flex h-6 w-6 items-center justify-center rounded-md border border-line bg-raised text-maker">{icon}</span>
         <div>
@@ -61,6 +67,32 @@ export function Settings({ onBack }: { onBack: () => void }) {
   const { settings } = state;
   const importInput = useRef<HTMLInputElement | null>(null);
   const [storage, setStorage] = useState<{ usage: number; quota: number } | null>(null);
+  const [bridge, setBridge] = useState<BridgeStatus | null>(null);
+  const [bridgeSupported, setBridgeSupported] = useState(false);
+
+  useEffect(() => {
+    const api = window.printfarm?.bridge;
+    if (!api) return;
+    setBridgeSupported(true);
+    let alive = true;
+    api
+      .status()
+      .then((next) => {
+        if (alive) setBridge(next);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const copyBridgeCommand = () => {
+    if (!bridge?.command) return;
+    navigator.clipboard
+      ?.writeText(bridge.command)
+      .then(() => dispatch({ type: 'toast', kind: 'success', message: t('Command copied'), detail: t('Paste it into Orca → Post-processing scripts.') }))
+      .catch(() => undefined);
+  };
 
   useEffect(() => {
     if (!navigator.storage?.estimate) return;
@@ -370,11 +402,70 @@ export function Settings({ onBack }: { onBack: () => void }) {
             </Button>
           </div>
         </SettingsSection>
+
+        <SettingsSection
+          title={t('Slicer bridge')}
+          hint={t('Turn Orca Slicer prints into farm jobs automatically')}
+          icon={<Plug size={13} />}
+          className="lg:col-span-2"
+        >
+          {bridgeSupported && bridge ? (
+            <>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Badge tone={bridge.listening ? 'ok' : 'bad'} dot>
+                  {bridge.listening ? `${t('Listening on')} 127.0.0.1:${bridge.port}` : t('Bridge offline')}
+                </Badge>
+                <Badge tone="muted">
+                  {t('{count} prints received', { count: bridge.received })}
+                </Badge>
+                {bridge.error && <span className="text-[10px] text-rose-500">{bridge.error}</span>}
+              </div>
+
+              <div className="mt-3 grid gap-3 lg:grid-cols-2">
+                <ol className="space-y-1.5 text-[11px] leading-relaxed text-muted">
+                  <li>1. {t('In Orca: Print settings → Others → Post-processing scripts.')}</li>
+                  <li>2. {t('Paste the command below and apply the preset.')}</li>
+                  <li>3. {t('Slice, then Send to print. The job lands here with printer, time and filament.')}</li>
+                </ol>
+                <div className="rounded-lg border border-line bg-raised/60 p-2.5 text-[10px] leading-relaxed text-muted">
+                  <p className="font-medium text-ink">{t('Automatic from here')}</p>
+                  <p className="mt-1">
+                    {t(
+                      'The print is booked as a job on a free printer with its slicer time as the countdown. Marking it done deducts the grams from the spool and writes the cost into the ledger.',
+                    )}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-2.5 flex items-start gap-2 rounded-lg border border-line bg-raised/60 p-2">
+                <code className="min-w-0 flex-1 break-all font-mono text-[10px] leading-relaxed text-ink">
+                  {bridge.command || t('Script folder unavailable')}
+                </code>
+                <Button variant="secondary" size="sm" className="flex-shrink-0" onClick={copyBridgeCommand}>
+                  <Copy size={13} /> {t('Copy')}
+                </Button>
+              </div>
+
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                <Button variant="ghost" size="sm" onClick={() => void window.printfarm?.bridge.reveal()}>
+                  <FolderOpen size={13} /> {t('Show script folder')}
+                </Button>
+                <span className="font-mono text-[10px] text-muted">{t('local only · 127.0.0.1')}</span>
+              </div>
+            </>
+          ) : (
+            <p className="text-[11px] leading-relaxed text-muted">
+              {t(
+                'The bridge listens inside the PrintFarm OS desktop app only. Open this page in the Windows app to accept prints from Orca Slicer.',
+              )}
+            </p>
+          )}
+        </SettingsSection>
       </div>
 
       <Card className="flex flex-wrap items-center justify-between gap-2 p-3">
         <div className="flex items-center gap-2 text-[10px] text-muted">
-          <RefreshCw size={12} /> {t('PrintFarm OS v1.0.2 · single-device offline mode')}
+          <RefreshCw size={12} /> {t('PrintFarm OS v1.0.3 · single-device offline mode')}
         </div>
         <div className="flex items-center gap-1.5">
           <Badge tone={state.theme === 'dark' ? 'muted' : 'maker'}>

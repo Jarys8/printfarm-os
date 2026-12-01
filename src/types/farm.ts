@@ -129,6 +129,8 @@ export interface PrintOrder {
   laborMinutes: number;
   notes?: string;
   costSnapshot?: OrderCostSnapshot;
+  /** Set when a slicer post-processing hook created this order. */
+  importKey?: string;
 }
 
 export interface ProductPreset {

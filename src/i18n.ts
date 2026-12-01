@@ -527,7 +527,7 @@ const CS: Record<string, string> = {
   'Interface language': 'Jazyk rozhraní',
   'Changes apply immediately across the app, including printed documents.':
     'Změny se okamžitě projeví v celé aplikaci včetně tisknutelných dokumentů.',
-  'PrintFarm OS v1.0.2 · single-device offline mode': 'PrintFarm OS v1.0.2 · offline režim jednoho zařízení',
+  'PrintFarm OS v1.0.3 · single-device offline mode': 'PrintFarm OS v1.0.3 · offline režim jednoho zařízení',
   'Dark': 'Tmavý',
   'Light': 'Světlý',
   'system ready': 'systém připraven',
@@ -637,6 +637,28 @@ const CS: Record<string, string> = {
   Added: 'Přidáno',
   'Unknown file format.': 'Neznámý formát souboru.',
   'Dismiss notification': 'Zavřít oznámení',
+
+  // ---- slicer bridge ----
+  'Slicer bridge': 'Propojení se slicerem',
+  'Turn Orca Slicer prints into farm jobs automatically': 'Automaticky zakládá zakázky z tisku v Orca Sliceru',
+  'Listening on': 'Poslouchá na',
+  'Bridge offline': 'Propojení neběží',
+  '{count} prints received': 'Přijaté tisky: {count}',
+  'In Orca: Print settings → Others → Post-processing scripts.': 'V Orce: Nastavení tisku → Ostatní → Post-processing skripty.',
+  'Paste the command below and apply the preset.': 'Vložte níže uvedený příkaz a použijte preset.',
+  'Slice, then Send to print. The job lands here with printer, time and filament.':
+    'Naslaďte a odešlete tisk. Zakázka se zde objeví i s tiskárnou, časem a filamentem.',
+  'Automatic from here': 'Co proběhne automaticky',
+  'The print is booked as a job on a free printer with its slicer time as the countdown. Marking it done deducts the grams from the spool and writes the cost into the ledger.':
+    'Tisk se zapíše jako zakázka na volnou tiskárnu a čas ze sliceru se použije jako odpočet. Po označení jako hotové se odečtou gramy z cívky a náklady se zapíší do účetnictví.',
+  'Script folder unavailable': 'Složka se skriptem není dostupná',
+  'Copy': 'Kopírovat',
+  'Show script folder': 'Zobrazit složku se skriptem',
+  'local only · 127.0.0.1': 'pouze lokálně · 127.0.0.1',
+  'The bridge listens inside the PrintFarm OS desktop app only. Open this page in the Windows app to accept prints from Orca Slicer.':
+    'Propojení běží pouze v desktopové aplikaci PrintFarm OS. Otevřete tuto stránku v aplikaci pro Windows, aby přijímala tisky z Orca Sliceru.',
+  'Command copied': 'Příkaz zkopírován',
+  'Paste it into Orca → Post-processing scripts.': 'Vložte jej do Orca → Post-processing skripty.',
 };
 
 export function translate(lang: Language, text: string, vars?: Vars): string {

@@ -8,6 +8,7 @@ import { Inventory } from './pages/Inventory';
 import { Orders } from './pages/Orders';
 import { Printers } from './pages/Printers';
 import { Settings } from './pages/Settings';
+import { useSlicerBridge } from './hooks/useSlicerBridge';
 
 const TAB_IDS: Tab[] = ['dashboard', 'calculator', 'inventory', 'orders', 'printers', 'settings'];
 
@@ -17,6 +18,7 @@ function initialTab(): Tab {
 }
 
 export default function App() {
+  useSlicerBridge();
   const [tab, setTab] = useState<Tab>(initialTab);
   const [scanOpen, setScanOpen] = useState(false);
   const [newOrderNonce, setNewOrderNonce] = useState(0);
