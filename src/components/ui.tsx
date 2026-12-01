@@ -114,7 +114,7 @@ export function SectionTitle({
         </h2>
         {hint && <p className="mt-0.5 truncate text-xs text-muted">{hint}</p>}
       </div>
-      {action}
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }
