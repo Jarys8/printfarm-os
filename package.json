@@ -22,7 +22,7 @@
     "dist:mac": "npm run build && electron-builder --mac",
     "serve:lan": "node server/docker.cjs",
     "android:sync": "npm run build && cap sync android",
-    "android:apk": "npm run android:sync && cd android && gradlew.bat assembleDebug"
+    "android:apk": "npm run android:sync && node scripts/build-apk.cjs"
   },
   "build": {
     "appId": "com.jarys8.printfarmos",
