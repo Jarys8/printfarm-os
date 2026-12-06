@@ -4,11 +4,45 @@ import { uid } from './format';
 
 export type ScanSupport = 'desktop' | 'server' | 'none';
 
-/** Desktop has the scanner in the main process; the Docker server exposes it over HTTP. */
+const NOT_SERVED =
+  'This page is served as a plain web app, so it has no access to your Wi-Fi. Start the LAN server with "npm run serve:lan" (or install the desktop app), open the page it prints and scan again.';
+
+function isHttpOrigin(): boolean {
+  return typeof window !== 'undefined' && /^https?:$/.test(window.location.protocol);
+}
+
+/** Cheap synchronous guess for rendering; use resolveScanSupport() before scanning. */
 export function scanSupport(): ScanSupport {
   if (typeof window !== 'undefined' && window.printfarm?.net) return 'desktop';
-  if (typeof window !== 'undefined' && /^https?:$/.test(window.location.protocol)) return 'server';
+  if (isHttpOrigin()) return 'server';
   return 'none';
+}
+
+/** True only when the page really is served by the PrintFarm OS LAN server. */
+export async function hasScanServer(timeoutMs = 2500): Promise<boolean> {
+  if (typeof window === 'undefined' || !isHttpOrigin()) return false;
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(new URL('api/health', document.baseURI).toString(), {
+      cache: 'no-store',
+      signal: controller.signal,
+    });
+    if (!response.ok) return false;
+    const data = (await response.json()) as { service?: string } | null;
+    return data?.service === 'printfarm-os';
+  } catch {
+    return false;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+/** Resolves what this build can really do, so the UI never promises a scan it cannot run. */
+export async function resolveScanSupport(): Promise<ScanSupport> {
+  if (typeof window !== 'undefined' && window.printfarm?.net) return 'desktop';
+  if (!isHttpOrigin()) return 'none';
+  return (await hasScanServer()) ? 'server' : 'none';
 }
 
 function emptyScan(error: string): NetworkScanResult {
@@ -25,12 +59,15 @@ export async function scanNetwork(): Promise<NetworkScanResult> {
     }
   }
 
-  if (typeof window !== 'undefined' && /^https?:$/.test(window.location.protocol)) {
+  if (isHttpOrigin()) {
     try {
       const response = await fetch(new URL('api/scan', document.baseURI).toString(), { cache: 'no-store' });
-      if (!response.ok) throw new Error(`Scan server answered ${response.status}.`);
+      if (!response.ok) throw new Error(`The scan server answered ${response.status}.`);
+      const type = response.headers.get('content-type') ?? '';
+      if (!type.includes('json')) throw new Error(NOT_SERVED);
       return (await response.json()) as NetworkScanResult;
     } catch (error) {
+      if (error instanceof SyntaxError) return emptyScan(NOT_SERVED);
       return emptyScan(
         error instanceof Error
           ? error.message
@@ -52,7 +89,7 @@ export async function probePrinterHost(input: string): Promise<ProbeResult> {
     }
   }
 
-  if (typeof window !== 'undefined' && /^https?:$/.test(window.location.protocol)) {
+  if (isHttpOrigin()) {
     try {
       const url = new URL('api/probe', document.baseURI);
       url.searchParams.set('url', input);

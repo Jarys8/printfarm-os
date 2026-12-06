@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AlertTriangle, Camera, CheckCircle2, Plus, RefreshCw, Wifi } from 'lucide-react';
 import { useFarm } from '../context/FarmContext';
 import { useT } from '../hooks/useT';
 import type { DiscoveredPrinter, NetworkScanResult } from '../types/bridge';
-import { DISCOVERY_TYPE_LABEL, printerFromDiscovered, scanNetwork, scanSupport } from '../utils/lan';
+import { DISCOVERY_TYPE_LABEL, printerFromDiscovered, resolveScanSupport, scanNetwork, type ScanSupport } from '../utils/lan';
 import { Badge, Button, Modal, cn } from './ui';
 
 /**
@@ -14,11 +14,10 @@ import { Badge, Button, Modal, cn } from './ui';
 export function ScanNetworkModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { state, dispatch } = useFarm();
   const t = useT();
-  const support = scanSupport();
+  const [support, setSupport] = useState<ScanSupport | 'checking'>('checking');
   const [result, setResult] = useState<NetworkScanResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const started = useRef(false);
 
   const run = async () => {
     setBusy(true);
@@ -33,16 +32,24 @@ export function ScanNetworkModal({ open, onClose }: { open: boolean; onClose: ()
   };
 
   useEffect(() => {
-    if (!open) {
-      started.current = false;
-      return;
-    }
-    if (started.current || support === 'none') return;
-    started.current = true;
-    void run();
+    if (!open) return;
+    let alive = true;
+    setResult(null);
+    setError(null);
+    setSupport('checking');
+    void (async () => {
+      // Only offer a scan when this page really can scan; a plain web build cannot.
+      const resolved = await resolveScanSupport();
+      if (!alive) return;
+      setSupport(resolved);
+      if (resolved !== 'none') void run();
+    })();
+    return () => {
+      alive = false;
+    };
     // Discovery should run once per opening, not on every state change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, support]);
+  }, [open]);
 
   const isAdded = (entry: DiscoveredPrinter) =>
     state.printers.some((printer) => printer.host === entry.url || (printer.notes ?? '').includes(entry.url));
@@ -67,17 +74,34 @@ export function ScanNetworkModal({ open, onClose }: { open: boolean; onClose: ()
             <Button variant="ghost" size="sm" onClick={onClose}>
               {t('Close')}
             </Button>
-            <Button variant="primary" size="sm" onClick={() => void run()} disabled={busy || support === 'none'}>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => void run()}
+              disabled={busy || support === 'none' || support === 'checking'}
+            >
               <RefreshCw size={13} className={busy ? 'animate-spin' : undefined} /> {t('Scan again')}
             </Button>
           </div>
         </div>
       }
     >
-      {support === 'none' ? (
-        <div className="flex items-start gap-2 rounded-lg border border-line bg-raised/60 p-3 text-[11px] leading-relaxed text-muted">
-          <Wifi size={14} className="mt-0.5 flex-shrink-0" />
-          <span>{t('Discovery runs in the desktop app or the Docker/LAN server. On a phone you can still add a printer and its camera URL by hand.')}</span>
+      {support === 'checking' ? (
+        <div className="flex items-center gap-2 rounded-lg border border-line bg-raised/60 p-3 text-[11px] text-muted">
+          <RefreshCw size={13} className="animate-spin" />
+          <span>{t('Checking for the scan service…')}</span>
+        </div>
+      ) : support === 'none' ? (
+        <div className="space-y-2.5">
+          <div className="flex items-start gap-2 rounded-lg border border-line bg-raised/60 p-3 text-[11px] leading-relaxed text-muted">
+            <Wifi size={14} className="mt-0.5 flex-shrink-0" />
+            <span>{t('Discovery runs in the desktop app or the Docker/LAN server. On a phone you can still add a printer and its camera URL by hand.')}</span>
+          </div>
+          <div className="rounded-lg border border-line bg-raised/60 p-3 text-[11px] leading-relaxed text-muted">
+            <p className="font-medium text-ink">{t('To scan from this computer:')}</p>
+            <code className="mt-1.5 block break-all rounded border border-line bg-panel px-2 py-1 font-mono text-[10px] text-ink">npm run serve:lan</code>
+            <p className="mt-1.5">{t('It prints a local address — open it and press Scan network there.')}</p>
+          </div>
         </div>
       ) : (
         <div className="space-y-2.5">
@@ -95,7 +119,7 @@ export function ScanNetworkModal({ open, onClose }: { open: boolean; onClose: ()
           {error && (
             <div className="flex items-start gap-2 rounded-lg border border-rose-500/25 bg-rose-500/5 px-2.5 py-2 text-[11px] text-rose-500 dark:text-rose-400">
               <AlertTriangle size={13} className="mt-0.5 flex-shrink-0" />
-              <span>{error}</span>
+              <span>{t(error)}</span>
             </div>
           )}
 

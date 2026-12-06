@@ -712,6 +712,12 @@ const CS: Record<string, string> = {
     'Prohledejte jednou domácí síť a přidejte všechny nalezené tiskárny i s kamerami. Tiskárny bez Wi-Fi přidáte ručně — nic není povinné.',
   'Cameras stream directly from the printer over HTTP.': 'Kamery streamují přímo z tiskárny přes HTTP.',
   'Open the desktop app or the Docker/LAN server to scan.': 'Pro prohledání otevřete desktopovou aplikaci nebo Docker/LAN server.',
+  'Checking for the scan service…': 'Kontrola služby pro prohledání sítě…',
+  'To scan from this computer:': 'Pro prohledání z tohoto počítače:',
+  'It prints a local address — open it and press Scan network there.':
+    'Vypíše místní adresu — otevřete ji a tam stiskněte Prohledat síť.',
+  'This page is served as a plain web app, so it has no access to your Wi-Fi. Start the LAN server with "npm run serve:lan" (or install the desktop app), open the page it prints and scan again.':
+    'Tato stránka běží jako běžná webová aplikace, takže nemá přístup k vaší Wi-Fi. Spusťte LAN server pomocí „npm run serve:lan“ (nebo nainstalujte desktopovou aplikaci), otevřete vytištěnou adresu a prohledejte síť znovu.',
 };
 
 export function translate(lang: Language, text: string, vars?: Vars): string {

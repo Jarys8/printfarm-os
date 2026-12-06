@@ -28,7 +28,7 @@ import { CURRENCY_META, downloadFile, formatMoney } from '../utils/format';
 import { downloadJson, ordersToCsv } from '../utils/exporters';
 import { Badge, Button, Card, Field, SectionTitle, Segmented, cn } from '../components/ui';
 import { ScanNetworkModal } from '../components/ScanNetwork';
-import { scanSupport } from '../utils/lan';
+import { resolveScanSupport, scanSupport, type ScanSupport } from '../utils/lan';
 
 const CURRENCIES: Currency[] = ['USD', 'EUR', 'GBP', 'CZK', 'PLN'];
 
@@ -73,7 +73,18 @@ export function Settings({ onBack }: { onBack: () => void }) {
   const [bridge, setBridge] = useState<BridgeStatus | null>(null);
   const [bridgeSupported, setBridgeSupported] = useState(false);
   const [scanOpen, setScanOpen] = useState(false);
-  const discoverySupport = scanSupport();
+  const [discoverySupport, setDiscoverySupport] = useState<ScanSupport>(scanSupport());
+
+  useEffect(() => {
+    // A plain web build answers like a LAN server until proven otherwise — verify it.
+    let alive = true;
+    void resolveScanSupport().then((resolved) => {
+      if (alive) setDiscoverySupport(resolved);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     const api = window.printfarm?.bridge;
@@ -431,7 +442,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
             )}
           </p>
           <div className="mt-2.5 flex flex-wrap items-center gap-2">
-            <Button variant="secondary" size="sm" disabled={discoverySupport === 'none'} onClick={() => setScanOpen(true)}>
+            <Button variant="secondary" size="sm" onClick={() => setScanOpen(true)}>
               <Wifi size={13} /> {t('Scan network')}
             </Button>
             <span className="text-[10px] text-muted">{t('Cameras stream directly from the printer over HTTP.')}</span>
