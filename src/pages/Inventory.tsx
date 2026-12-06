@@ -843,7 +843,7 @@ export function Inventory({
             <input
               type="number"
               min={0}
-              step={0.1}
+              step="any"
               className="field font-mono tabular-nums"
               value={draft.costPerKg}
               onChange={(e) => setDraft({ ...draft, costPerKg: Math.max(0, num(e.target.value)) })}

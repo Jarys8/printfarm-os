@@ -481,6 +481,7 @@ export function Orders({ openNewNonce = 0 }: { openNewNonce?: number }) {
               <input
                 type="number"
                 min={0}
+                step={0.1}
                 className="field font-mono tabular-nums"
                 value={draft.gramsPerUnit}
                 onChange={(e) => setDraft({ ...draft, gramsPerUnit: Math.max(0, num(e.target.value)) })}
@@ -500,7 +501,7 @@ export function Orders({ openNewNonce = 0 }: { openNewNonce?: number }) {
               <input
                 type="number"
                 min={0}
-                step={0.5}
+                step="any"
                 className="field font-mono tabular-nums"
                 value={draft.unitPrice}
                 onChange={(e) => setDraft({ ...draft, unitPrice: Math.max(0, num(e.target.value)) })}
@@ -540,7 +541,7 @@ export function Orders({ openNewNonce = 0 }: { openNewNonce?: number }) {
               <Field label={t('Layer (mm)')}>
                 <input
                   type="number"
-                  step={0.02}
+                  step={0.01}
                   min={0.05}
                   className="field font-mono tabular-nums"
                   value={draft.layerHeight}

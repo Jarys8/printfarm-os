@@ -667,7 +667,7 @@ export function Calculator({ onOrderCreated }: { onOrderCreated: () => void }) {
                         <input
                           type="number"
                           min={0}
-                          step={1}
+                          step={0.1}
                           className="field font-mono tabular-nums"
                           value={row.grams}
                           onChange={(e) => updateRow(row.key, { grams: Math.max(0, num(e.target.value)) })}
@@ -679,7 +679,7 @@ export function Calculator({ onOrderCreated }: { onOrderCreated: () => void }) {
                         <input
                           type="number"
                           min={0}
-                          step={1}
+                          step="any"
                           className="field font-mono tabular-nums"
                           value={spool ? spool.costPerKg : row.customCost}
                           onChange={(e) => updateRow(row.key, { customCost: Math.max(0, num(e.target.value)) })}
@@ -720,7 +720,7 @@ export function Calculator({ onOrderCreated }: { onOrderCreated: () => void }) {
                 <input
                   type="number"
                   min={0.05}
-                  step={0.02}
+                  step={0.01}
                   className="field font-mono tabular-nums"
                   value={form.layerHeight}
                   onChange={(e) => set('layerHeight', num(e.target.value))}
@@ -808,7 +808,7 @@ export function Calculator({ onOrderCreated }: { onOrderCreated: () => void }) {
                     <input
                       type="number"
                       min={0}
-                      step={1}
+                      step="any"
                       className="field font-mono tabular-nums"
                       value={form.laborRate}
                       onChange={(e) => set('laborRate', Math.max(0, num(e.target.value)))}
@@ -819,7 +819,7 @@ export function Calculator({ onOrderCreated }: { onOrderCreated: () => void }) {
                   <input
                     type="number"
                     min={0}
-                    step={0.1}
+                    step="any"
                     className="field font-mono tabular-nums"
                     value={form.hardwareCost}
                     onChange={(e) => set('hardwareCost', Math.max(0, num(e.target.value)))}

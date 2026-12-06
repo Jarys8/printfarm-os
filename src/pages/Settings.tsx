@@ -238,7 +238,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
               <input
                 type="number"
                 min={0}
-                step={0.5}
+                step="any"
                 className="field font-mono tabular-nums"
                 value={settings.laborRate}
                 onChange={(e) => update('laborRate', Math.max(0, num(e.target.value)))}

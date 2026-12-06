@@ -547,6 +547,7 @@ export function Printers() {
               <input
                 type="number"
                 min={0}
+                step="any"
                 className="field font-mono tabular-nums"
                 value={printerDraft.purchasePrice}
                 onChange={(e) => setPrinterDraft({ ...printerDraft, purchasePrice: Math.max(0, num(e.target.value)) })}
