@@ -126,9 +126,9 @@ is applied to the batch, then tax is added for the client total.
 Prebuilt downloads are published on the
 [GitHub releases page](https://github.com/Jarys8/printfarm-os/releases):
 
-- `PrintFarm-OS-1.0.3-portable.exe` — Windows x64 portable app (no installer,
+- `PrintFarm-OS-1.0.4-portable.exe` — Windows x64 portable app (no installer,
   just run it)
-- `PrintFarm-OS-1.0.3.apk` — Android app (debug-signed, install with “Install
+- `PrintFarm-OS-1.0.4.apk` — Android app (debug-signed, install with “Install
   unknown apps” enabled)
 
 Build them yourself:
@@ -159,6 +159,10 @@ For discovery to see the real LAN, use host networking on Linux (uncomment
 it, the container only sees Docker's own bridge network.
 
 See [docs/BUILD.md](docs/BUILD.md) for platform details.
+
+## Contributors
+
+- [Jarys8](https://github.com/Jarys8) — creator and maintainer
 
 ## Limitations
 

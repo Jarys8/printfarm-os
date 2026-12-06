@@ -15,7 +15,7 @@ npm install
 npm run dist:win
 ```
 
-Output: `release/PrintFarm-OS-1.0.3-portable.exe` (about 75 MB, Windows x64).
+Output: `release/PrintFarm-OS-1.0.4-portable.exe` (about 75 MB, Windows x64).
 
 The script disables `signAndEditExecutable` so packaging also works on Windows
 accounts without the symlink privilege needed by electron-builder's signing
@@ -35,7 +35,7 @@ npm install
 npm run dist:linux
 ```
 
-Output in `release/`: `PrintFarm OS-1.0.3.AppImage` and a `.tar.gz` archive.
+Output in `release/`: `PrintFarm OS-1.0.4.AppImage` and a `.tar.gz` archive.
 
 The AppImage contains the Electron main process, so network discovery and camera
 previews work exactly like on Windows. `chmod +x` the AppImage before the first
@@ -50,7 +50,7 @@ npm install
 npm run dist:mac
 ```
 
-Output in `release/`: `PrintFarm OS-1.0.3.dmg` and a `.zip`. The app is unsigned
+Output in `release/`: `PrintFarm OS-1.0.4.dmg` and a `.zip`. The app is unsigned
 and not notarized, so Gatekeeper asks for confirmation on first launch (right
 click → Open, or `xattr -dr com.apple.quarantine`). Signing needs an Apple
 Developer certificate and `CSC_LINK`/`CSC_KEY_PASSWORD`.

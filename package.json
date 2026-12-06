@@ -1,9 +1,15 @@
 {
   "name": "printfarm-os",
   "private": true,
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Offline-first operating system for 3D-printing farms",
   "author": "Jarys8",
+  "contributors": [
+    {
+      "name": "Jarys8",
+      "url": "https://github.com/Jarys8"
+    }
+  ],
   "main": "electron/main.cjs",
   "type": "module",
   "scripts": {
