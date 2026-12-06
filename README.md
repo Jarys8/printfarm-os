@@ -41,19 +41,42 @@ everything again.
 - **Printers** — FDM and resin (SLA/MSLA) machines, specs, odometer, loaded
   spool or resin vat, preventive maintenance intervals with health bars, service
   logging and history. Resin printers expose a resin type/VAT field instead of a
-  nozzle. Camera monitoring is intentionally not part of the app.
+  nozzle. Optional live cameras (MJPEG, still images or an embedded camera page)
+  appear on every fleet card, in the command center and in a larger dialog.
 - **Settings** — farm identity and branding, financial defaults, light/dark
   theme, **English / Čeština**, JSON backup and restore, orders CSV export, demo
   data loading and factory reset.
 - **PWA** — installable, with a service worker that caches the shell for offline
   use.
 
+## Cameras and network discovery
+
+Cameras are optional and configured per printer: paste an MJPEG stream, a still
+image URL, or a camera page (Creality/WebRTC, go2rtc). The preview is shown on the
+printer card, in the command center and enlarged in a dialog. The printer editor
+also has **Detect camera**, which asks a Moonraker/OctoPrint/PrusaLink host what
+camera it has and fills the fields in.
+
+**Scan network** (Printers page, or Settings → Network discovery) sweeps the local
+subnet for Moonraker/Klipper, OctoPrint and PrusaLink hosts, reads each Moonraker
+webcam configuration, and adds a printer with its camera already attached.
+Printers without Wi-Fi are untouched — everything can still be added by hand.
+
+| Build | Network discovery | Cameras |
+| --- | --- | --- |
+| Windows / Linux / macOS desktop app | yes | yes |
+| Android APK | no, add manually | yes |
+| Docker / LAN web server | yes | yes |
+
+Camera streams are loaded directly from the printer by the browser or WebView, so
+no proxy is involved. Android allows cleartext HTTP for those LAN URLs.
+
 ## Project structure
 
 ```
 src/
   App.tsx                 routing between tabs
-  components/             layout, UI kit, QR view, quote document, scanner, toasts
+  components/             layout, UI kit, cameras, network scan, QR, quote, scanner
   context/FarmContext.tsx reducer, persistence, derived actions
   data/demoData.ts        demo seed and default settings
   hooks/                  useNow, useT
@@ -63,6 +86,11 @@ src/
   utils/                  calculations, exporters, formatting, order helpers, QR
 public/
   manifest.webmanifest, sw.js, icon.svg
+electron/
+  main.cjs, preload.cjs   desktop shell, slicer bridge, LAN scan IPC
+  lan-scan.cjs            shared discovery (also used by the Docker server)
+server/docker.cjs         static server + /api/scan for Linux/Docker
+Dockerfile, docker-compose.yml
 ```
 
 State is persisted to `localStorage` under `printfarm-os:state:v1`; a version
@@ -93,7 +121,7 @@ Pricing is either `unitCost × (1 + markup%)` or margin mode
 `unitCost / (1 − margin%)`. Rush adds 25% to the unit price; a volume discount
 is applied to the batch, then tax is added for the client total.
 
-## Desktop and Android builds
+## Desktop, mobile and Linux/Docker builds
 
 Prebuilt downloads are published on the
 [GitHub releases page](https://github.com/Jarys8/printfarm-os/releases):
@@ -106,14 +134,31 @@ Prebuilt downloads are published on the
 Build them yourself:
 
 ```bash
-npm run dist:win    # -> release/PrintFarm-OS-1.0.3-portable.exe
-npm run android:apk # -> android/app/build/outputs/apk/debug/app-debug.apk
+npm run dist:win    # Windows portable .exe
+npm run dist:linux  # AppImage + tar.gz (build on Linux)
+npm run dist:mac    # dmg + zip (build on macOS)
+npm run android:apk # android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
 Windows packaging uses Electron + electron-builder. Android packaging uses
 Capacitor and needs JDK 17 plus an Android SDK with platform 34 and build-tools
 34.0.0; set `JAVA_HOME` and `ANDROID_HOME`, or put `sdk.dir` in
-`android/local.properties`. See [docs/BUILD.md](docs/BUILD.md).
+`android/local.properties`.
+
+### Linux with Docker
+
+The web build can run as a small LAN server, which also gives browsers network
+discovery and camera support:
+
+```bash
+docker compose up -d --build      # http://localhost:8080
+```
+
+For discovery to see the real LAN, use host networking on Linux (uncomment
+`network_mode: host` in `docker-compose.yml` and drop the `ports:` block). Without
+it, the container only sees Docker's own bridge network.
+
+See [docs/BUILD.md](docs/BUILD.md) for platform details.
 
 ## Limitations
 

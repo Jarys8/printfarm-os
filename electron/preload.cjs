@@ -13,4 +13,8 @@ contextBridge.exposeInMainWorld('printfarm', {
       return () => ipcRenderer.removeListener('printfarm:bridge:job', handler);
     },
   },
+  net: {
+    scan: () => ipcRenderer.invoke('printfarm:net:scan'),
+    probe: (input) => ipcRenderer.invoke('printfarm:net:probe', input),
+  },
 });

@@ -12,6 +12,9 @@
     "preview": "vite preview",
     "electron": "npm run build && electron .",
     "dist:win": "npm run build && electron-builder --win portable -c.win.signAndEditExecutable=false",
+    "dist:linux": "npm run build && electron-builder --linux",
+    "dist:mac": "npm run build && electron-builder --mac",
+    "serve:lan": "node server/docker.cjs",
     "android:sync": "npm run build && cap sync android",
     "android:apk": "npm run android:sync && cd android && gradlew.bat assembleDebug"
   },
@@ -31,6 +34,23 @@
       "target": [
         "portable"
       ],
+      "icon": "build/icon.png"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.graphics-design",
+      "icon": "build/icon.png"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "tar.gz"
+      ],
+      "category": "Graphics",
+      "maintainer": "Jarys8",
       "icon": "build/icon.png"
     },
     "portable": {

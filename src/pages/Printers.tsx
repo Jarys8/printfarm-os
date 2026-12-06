@@ -9,12 +9,16 @@ import {
   Plus,
   Printer as PrinterIcon,
   Trash2,
+  Wifi,
   Wrench,
   Zap,
 } from 'lucide-react';
 import { useFarm } from '../context/FarmContext';
 import { useT } from '../hooks/useT';
-import type { MaintenanceTask, Printer, PrinterStatus, PrinterTechnology } from '../types/farm';
+import type { CameraKind, MaintenanceTask, Printer, PrinterStatus, PrinterTechnology } from '../types/farm';
+import { normalizeCameraUrl, probePrinterHost } from '../utils/lan';
+import { CameraTile } from '../components/CameraView';
+import { ScanNetworkModal } from '../components/ScanNetwork';
 import { PRINTER_STATUS_META, formatDate, formatGrams, formatHours, formatNumber, machineDepreciation, percent, uid } from '../utils/format';
 import { Badge, Button, Card, EmptyState, Field, Modal, Progress, SectionTitle, cn } from '../components/ui';
 
@@ -31,6 +35,9 @@ interface PrinterDraft {
   status: PrinterStatus;
   loadedSpoolId: string;
   notes: string;
+  host: string;
+  cameraUrl: string;
+  cameraKind: CameraKind;
 }
 
 const num = (v: string): number => {
@@ -52,6 +59,9 @@ function emptyPrinterDraft(): PrinterDraft {
     status: 'idle',
     loadedSpoolId: '',
     notes: '',
+    host: '',
+    cameraUrl: '',
+    cameraKind: 'mjpeg',
   };
 }
 
@@ -61,6 +71,8 @@ export function Printers() {
   const [printerDraft, setPrinterDraft] = useState<PrinterDraft | null>(null);
   const [editingPrinter, setEditingPrinter] = useState<Printer | null>(null);
   const [taskDraft, setTaskDraft] = useState<{ printerId: string; task: MaintenanceTask } | null>(null);
+  const [scanOpen, setScanOpen] = useState(false);
+  const [probe, setProbe] = useState<{ busy: boolean; ok: boolean; message: string | null }>({ busy: false, ok: false, message: null });
 
   const openNew = () => {
     setEditingPrinter(null);
@@ -82,6 +94,45 @@ export function Printers() {
       status: printer.status,
       loadedSpoolId: printer.loadedSpoolId ?? '',
       notes: printer.notes ?? '',
+      host: printer.host ?? '',
+      cameraUrl: printer.camera?.url ?? '',
+      cameraKind: printer.camera?.kind ?? 'mjpeg',
+    });
+    setProbe({ busy: false, ok: false, message: null });
+  };
+
+  /** Asks the printer itself for its webcam (Moonraker) and fills the fields in. */
+  const detectCamera = async () => {
+    if (!printerDraft) return;
+    const target = printerDraft.host.trim() || printerDraft.cameraUrl.trim();
+    if (!target) {
+      setProbe({ busy: false, ok: false, message: t('Enter the printer IP address first.') });
+      return;
+    }
+    setProbe({ busy: true, ok: false, message: null });
+    const result = await probePrinterHost(target);
+    if (!result.ok || !result.printer) {
+      setProbe({ busy: false, ok: false, message: result.error || t('No printer answered at that address.') });
+      return;
+    }
+    const found = result.printer;
+    const camera = found.cameras[0];
+    setPrinterDraft((draft) =>
+      draft
+        ? {
+            ...draft,
+            host: found.url,
+            cameraUrl: camera?.url ?? draft.cameraUrl,
+            cameraKind: (camera?.kind as CameraKind) ?? draft.cameraKind,
+          }
+        : draft,
+    );
+    setProbe({
+      busy: false,
+      ok: Boolean(camera),
+      message: camera
+        ? t('Camera detected on {host}.', { host: found.address })
+        : t('Printer found, but it reports no camera. Paste the stream URL.'),
     });
   };
 
@@ -104,6 +155,10 @@ export function Printers() {
       maintenanceTasks: editingPrinter?.maintenanceTasks ?? [],
       notes: printerDraft.notes,
       acquiredAt: editingPrinter?.acquiredAt ?? null,
+      camera: printerDraft.cameraUrl.trim()
+        ? { url: normalizeCameraUrl(printerDraft.cameraUrl), kind: printerDraft.cameraKind }
+        : null,
+      host: printerDraft.host.trim() ? normalizeCameraUrl(printerDraft.host) : null,
     };
     dispatch({ type: 'upsertPrinter', printer });
     setPrinterDraft(null);
@@ -152,15 +207,20 @@ export function Printers() {
         </Card>
       </div>
 
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <SectionTitle
           title={t('Fleet')}
           hint={t('Machine specs, odometers and preventive maintenance.')}
           icon={<PrinterIcon size={15} />}
         />
-        <Button variant="primary" size="sm" onClick={openNew}>
-          <Plus size={14} /> {t('Add printer')}
-        </Button>
+        <div className="flex flex-shrink-0 items-center gap-1.5">
+          <Button variant="secondary" size="sm" onClick={() => setScanOpen(true)} className="whitespace-nowrap">
+            <Wifi size={14} /> {t('Scan network')}
+          </Button>
+          <Button variant="primary" size="sm" onClick={openNew} className="whitespace-nowrap">
+            <Plus size={14} /> {t('Add printer')}
+          </Button>
+        </div>
       </div>
 
       {state.printers.length === 0 ? (
@@ -203,6 +263,8 @@ export function Printers() {
                       {status.label}
                     </Badge>
                   </div>
+
+                  <CameraTile printer={printer} />
 
                   <div className="mt-3 grid grid-cols-2 gap-1.5 rounded-lg border border-line bg-raised/60 p-2">
                     <div>
@@ -537,6 +599,57 @@ export function Printers() {
                 ))}
               </select>
             </Field>
+            <Field
+              label={t('Printer host / IP')}
+              hint={t('Optional. Moonraker, OctoPrint or PrusaLink address used for auto-detect.')}
+              className="sm:col-span-2"
+            >
+              <div className="flex gap-1.5">
+                <input
+                  className="field font-mono"
+                  value={printerDraft.host}
+                  onChange={(e) => setPrinterDraft({ ...printerDraft, host: e.target.value })}
+                  placeholder="192.168.1.50"
+                />
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="flex-shrink-0"
+                  disabled={probe.busy}
+                  onClick={() => void detectCamera()}
+                >
+                  <Wifi size={13} /> {probe.busy ? t('Checking…') : t('Detect camera')}
+                </Button>
+              </div>
+              {probe.message && (
+                <p className={cn('mt-1 text-[10px] leading-relaxed', probe.ok ? 'text-emerald-500' : 'text-amber-500')}>
+                  {probe.message}
+                </p>
+              )}
+            </Field>
+            <Field
+              label={t('Camera URL')}
+              hint={t('MJPEG stream (…/webcam/?action=stream), a still image, or a camera page such as /camera.html.')}
+              className="sm:col-span-2"
+            >
+              <input
+                className="field font-mono"
+                value={printerDraft.cameraUrl}
+                onChange={(e) => setPrinterDraft({ ...printerDraft, cameraUrl: e.target.value })}
+                placeholder="http://192.168.1.50/webcam/?action=stream"
+              />
+            </Field>
+            <Field label={t('Stream type')} hint={t('Choose snapshot for JPEG-only cameras, or page for WebRTC/Creality views.')}>
+              <select
+                className="field"
+                value={printerDraft.cameraKind}
+                onChange={(e) => setPrinterDraft({ ...printerDraft, cameraKind: e.target.value as CameraKind })}
+              >
+                <option value="mjpeg">{t('MJPEG stream')}</option>
+                <option value="snapshot">{t('Snapshot image')}</option>
+                <option value="iframe">{t('Web page (iframe)')}</option>
+              </select>
+            </Field>
             <Field label="Notes" className="sm:col-span-2">
               <textarea
                 className="field min-h-[56px] font-sans"
@@ -556,6 +669,8 @@ export function Printers() {
           </div>
         )}
       </Modal>
+
+      <ScanNetworkModal open={scanOpen} onClose={() => setScanOpen(false)} />
 
       {/* Add task */}
       <Modal

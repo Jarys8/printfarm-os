@@ -23,6 +23,7 @@ import type { Printer } from '../types/farm';
 import { useNow } from '../hooks/useNow';
 import { formatCountdown, formatGrams, formatHours, formatNumber, percent } from '../utils/format';
 import { Badge, Button, Card, EmptyState, Progress, SectionTitle, Stat, cn } from '../components/ui';
+import { CameraTile } from '../components/CameraView';
 
 export function Dashboard({
   onNavigate,
@@ -543,6 +544,8 @@ function PrinterCard({ printer, now, onOpen }: { printer: Printer; now: number; 
           {statusBadge.label}
         </Badge>
       </div>
+
+      <CameraTile printer={printer} />
 
       {printer.status === 'printing' ? (
         <div className="mt-3 rounded-lg border border-line bg-raised/70 px-2.5 py-2">

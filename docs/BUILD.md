@@ -1,9 +1,12 @@
-# Desktop and Android builds
+# Desktop, Android and server builds
 
-The web app is wrapped twice from the same `dist/` output:
+The web app is wrapped from the same `dist/` output:
 
 - **Windows** — Electron, packaged by electron-builder as a portable `.exe`
+- **Linux** — Electron AppImage + tar.gz
+- **macOS** — Electron dmg + zip
 - **Android** — Capacitor, packaged by Gradle as a debug-signed `.apk`
+- **Docker / LAN server** — Node serves `dist/` plus the discovery API
 
 ## Windows
 
@@ -21,6 +24,61 @@ run. Run `npm run electron` to launch the desktop build during development.
 
 Electron loads `dist/index.html` from disk. Farm data is stored in the Electron
 profile (`localStorage`), separate from the browser copy.
+
+## Linux
+
+Build on a Linux machine (electron-builder cross-builds Linux targets from Linux
+only):
+
+```bash
+npm install
+npm run dist:linux
+```
+
+Output in `release/`: `PrintFarm OS-1.0.3.AppImage` and a `.tar.gz` archive.
+
+The AppImage contains the Electron main process, so network discovery and camera
+previews work exactly like on Windows. `chmod +x` the AppImage before the first
+run. Debian/Ubuntu may need `libfuse2` for AppImage; the tar.gz needs no extras.
+
+## macOS
+
+Build on a macOS machine:
+
+```bash
+npm install
+npm run dist:mac
+```
+
+Output in `release/`: `PrintFarm OS-1.0.3.dmg` and a `.zip`. The app is unsigned
+and not notarized, so Gatekeeper asks for confirmation on first launch (right
+click → Open, or `xattr -dr com.apple.quarantine`). Signing needs an Apple
+Developer certificate and `CSC_LINK`/`CSC_KEY_PASSWORD`.
+
+## Linux with Docker
+
+A multi-stage image builds the web app and serves it with the LAN discovery API:
+
+```bash
+docker compose up -d --build     # http://localhost:8080
+docker compose down
+```
+
+Or without Compose:
+
+```bash
+docker build -t printfarm-os .
+docker run -d --name printfarm -p 8080:8080 printfarm-os
+```
+
+Discovery needs to reach your real subnet. On Linux run the container with host
+networking — uncomment `network_mode: host` in `docker-compose.yml` and remove
+the `ports:` block. With Docker Desktop (macOS/Windows) or bridge networking the
+scan only sees the container network, but cameras still work because they load
+directly from the printer in your browser.
+
+Environment: `PORT` (default 8080), `HOST` (default `0.0.0.0` in the image). The
+container exposes `/api/health`, `/api/scan` and `/api/probe?url=`.
 
 ## Android
 

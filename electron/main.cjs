@@ -3,6 +3,7 @@
 const { app, BrowserWindow, ipcMain, shell } = require('electron');
 const path = require('node:path');
 const { createBridge } = require('./orca-bridge.cjs');
+const { scanLan, probePrinter } = require('./lan-scan.cjs');
 
 const isDev = !app.isPackaged;
 
@@ -64,6 +65,29 @@ app.whenReady().then(() => {
 
   ipcMain.handle('printfarm:bridge:status', () => bridge.status());
   ipcMain.handle('printfarm:bridge:reveal', () => bridge.reveal());
+
+  ipcMain.handle('printfarm:net:scan', async () => {
+    try {
+      return await scanLan({});
+    } catch (error) {
+      return {
+        ok: false,
+        error: error instanceof Error ? error.message : 'Network scan failed',
+        scannedAt: new Date().toISOString(),
+        durationMs: 0,
+        networks: [],
+        printers: [],
+      };
+    }
+  });
+
+  ipcMain.handle('printfarm:net:probe', async (_event, input) => {
+    try {
+      return await probePrinter(typeof input === 'string' ? input : '');
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : 'Probe failed' };
+    }
+  });
 
   createWindow();
   app.on('activate', () => {

@@ -659,6 +659,59 @@ const CS: Record<string, string> = {
     'Propojení běží pouze v desktopové aplikaci PrintFarm OS. Otevřete tuto stránku v aplikaci pro Windows, aby přijímala tisky z Orca Sliceru.',
   'Command copied': 'Příkaz zkopírován',
   'Paste it into Orca → Post-processing scripts.': 'Vložte jej do Orca → Post-processing skripty.',
+
+  // ---- cameras & network discovery ----
+  'Scan network': 'Prohledat síť',
+  'Find printers on your Wi-Fi': 'Najít tiskárny na Wi-Fi',
+  'Optional — only for printers with a network connection.': 'Volitelné — jen pro tiskárny s připojením k síti.',
+  camera: 'kamera',
+  'Camera': 'Kamera',
+  'No camera configured': 'Kamera není nastavena',
+  'Camera offline': 'Kamera je offline',
+  'Retry': 'Zkusit znovu',
+  'Live': 'Živě',
+  'Open camera': 'Otevřít kameru',
+  'Camera preview': 'Náhled kamery',
+  'Scan failed.': 'Prohledání sítě selhalo.',
+  '{n} hosts scanned in {s}s': 'Prohledáno {n} zařízení za {s} s',
+  'Scan again': 'Prohledat znovu',
+  'Scanning the local network…': 'Prohledávám místní síť…',
+  'Scan ready': 'Prohledání připraveno',
+  'Discovery runs in the desktop app or the Docker/LAN server. On a phone you can still add a printer and its camera URL by hand.':
+    'Vyhledávání běží v desktopové aplikaci nebo v Docker/LAN serveru. Na telefonu můžete tiskárnu i adresu kamery přidat ručně.',
+  'No printers answered. Check that they are powered on and on the same Wi-Fi.':
+    'Žádná tiskárna neodpověděla. Zkontrolujte, že jsou zapnuté a ve stejné Wi-Fi.',
+  'No camera': 'Bez kamery',
+  'Cameras load straight from the printer. You can edit or remove a camera URL in the printer settings at any time.':
+    'Kamery se načítají přímo z tiskárny. Adresu kamery můžete kdykoli upravit nebo odebrat v nastavení tiskárny.',
+  'Printer host / IP': 'Adresa tiskárny / IP',
+  'Optional. Moonraker, OctoPrint or PrusaLink address used for auto-detect.':
+    'Volitelné. Adresa Moonraker, OctoPrint nebo PrusaLink pro automatické rozpoznání.',
+  'Checking…': 'Kontroluji…',
+  'Detect camera': 'Zjistit kameru',
+  'Camera URL': 'Adresa kamery',
+  'MJPEG stream (…/webcam/?action=stream), a still image, or a camera page such as /camera.html.':
+    'MJPEG stream (…/webcam/?action=stream), statický obrázek nebo stránka kamery, např. /camera.html.',
+  'Stream type': 'Typ streamu',
+  'Choose snapshot for JPEG-only cameras, or page for WebRTC/Creality views.':
+    'Snapshot zvolte pro kamery jen se snímky, stránku pro WebRTC/Creality náhledy.',
+  'MJPEG stream': 'MJPEG stream',
+  'Snapshot image': 'Statický snímek',
+  'Web page (iframe)': 'Webová stránka (iframe)',
+  'Enter the printer IP address first.': 'Nejprve zadejte IP adresu tiskárny.',
+  'No printer answered at that address.': 'Na této adrese žádná tiskárna neodpověděla.',
+  'Camera detected on {host}.': 'Kamera nalezena na {host}.',
+  'Printer found, but it reports no camera. Paste the stream URL.':
+    'Tiskárna nalezena, ale nehlásí kameru. Vložte adresu streamu.',
+  'Network discovery': 'Vyhledání v síti',
+  'Optional — find printers and cameras on your Wi-Fi': 'Volitelné — najděte tiskárny a kamery na Wi-Fi',
+  'Unavailable here': 'Zde nedostupné',
+  'Desktop scanner ready': 'Desktopový skener připraven',
+  'LAN server ready': 'LAN server připraven',
+  'Scan your home network once and add every printer it finds, with its camera attached. Printers without Wi-Fi are simply added by hand — nothing is required.':
+    'Prohledejte jednou domácí síť a přidejte všechny nalezené tiskárny i s kamerami. Tiskárny bez Wi-Fi přidáte ručně — nic není povinné.',
+  'Cameras stream directly from the printer over HTTP.': 'Kamery streamují přímo z tiskárny přes HTTP.',
+  'Open the desktop app or the Docker/LAN server to scan.': 'Pro prohledání otevřete desktopovou aplikaci nebo Docker/LAN server.',
 };
 
 export function translate(lang: Language, text: string, vars?: Vars): string {

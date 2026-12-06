@@ -17,6 +17,7 @@ import {
   Trash2,
   Upload,
   Wallet,
+  Wifi,
   WifiOff,
 } from 'lucide-react';
 import { useFarm } from '../context/FarmContext';
@@ -26,6 +27,8 @@ import type { BridgeStatus } from '../types/bridge';
 import { CURRENCY_META, downloadFile, formatMoney } from '../utils/format';
 import { downloadJson, ordersToCsv } from '../utils/exporters';
 import { Badge, Button, Card, Field, SectionTitle, Segmented, cn } from '../components/ui';
+import { ScanNetworkModal } from '../components/ScanNetwork';
+import { scanSupport } from '../utils/lan';
 
 const CURRENCIES: Currency[] = ['USD', 'EUR', 'GBP', 'CZK', 'PLN'];
 
@@ -69,6 +72,8 @@ export function Settings({ onBack }: { onBack: () => void }) {
   const [storage, setStorage] = useState<{ usage: number; quota: number } | null>(null);
   const [bridge, setBridge] = useState<BridgeStatus | null>(null);
   const [bridgeSupported, setBridgeSupported] = useState(false);
+  const [scanOpen, setScanOpen] = useState(false);
+  const discoverySupport = scanSupport();
 
   useEffect(() => {
     const api = window.printfarm?.bridge;
@@ -401,6 +406,42 @@ export function Settings({ onBack }: { onBack: () => void }) {
               <Trash2 size={13} /> {t('Reset')}
             </Button>
           </div>
+        </SettingsSection>
+
+        <SettingsSection
+          title={t('Network discovery')}
+          hint={t('Optional — find printers and cameras on your Wi-Fi')}
+          icon={<Wifi size={13} />}
+          className="lg:col-span-2"
+        >
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Badge tone={discoverySupport === 'none' ? 'muted' : 'ok'} dot>
+              {discoverySupport === 'none'
+                ? t('Unavailable here')
+                : discoverySupport === 'desktop'
+                  ? t('Desktop scanner ready')
+                  : t('LAN server ready')}
+            </Badge>
+            <Badge tone="muted">{t('Moonraker · OctoPrint · PrusaLink')}</Badge>
+            <Badge tone="muted">ONVIF / MJPEG</Badge>
+          </div>
+          <p className="mt-2 text-[11px] leading-relaxed text-muted">
+            {t(
+              'Scan your home network once and add every printer it finds, with its camera attached. Printers without Wi-Fi are simply added by hand — nothing is required.',
+            )}
+          </p>
+          <div className="mt-2.5 flex flex-wrap items-center gap-2">
+            <Button variant="secondary" size="sm" disabled={discoverySupport === 'none'} onClick={() => setScanOpen(true)}>
+              <Wifi size={13} /> {t('Scan network')}
+            </Button>
+            <span className="text-[10px] text-muted">{t('Cameras stream directly from the printer over HTTP.')}</span>
+          </div>
+          {discoverySupport === 'none' && (
+            <p className="mt-2 text-[10px] leading-relaxed text-amber-500">
+              {t('Open the desktop app or the Docker/LAN server to scan.')}
+            </p>
+          )}
+          <ScanNetworkModal open={scanOpen} onClose={() => setScanOpen(false)} />
         </SettingsSection>
 
         <SettingsSection

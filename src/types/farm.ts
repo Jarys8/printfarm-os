@@ -6,6 +6,20 @@ export type PrinterStatus = 'printing' | 'idle' | 'bed_clearing' | 'maintenance'
 
 export type PrinterTechnology = 'fdm' | 'resin';
 
+/**
+ * MJPEG keeps one connection open, snapshot re-fetches a still image, and iframe
+ * embeds a camera page (Creality/WebRTC or go2rtc style) that ships its own player.
+ */
+export type CameraKind = 'mjpeg' | 'snapshot' | 'iframe';
+
+export interface PrinterCamera {
+  url: string;
+  kind: CameraKind;
+  label?: string;
+  /** Poll interval for snapshot cameras, milliseconds. */
+  refreshMs?: number;
+}
+
 export type OrderStatus = 'quote_sent' | 'queued' | 'printing' | 'post_processing' | 'ready';
 
 export type PaymentStatus = 'unpaid' | 'deposit' | 'paid';
@@ -57,6 +71,10 @@ export interface Printer {
   maintenanceTasks: MaintenanceTask[];
   notes?: string;
   acquiredAt?: string | null;
+  /** Camera stream or snapshot image shown in the fleet and command center. */
+  camera?: PrinterCamera | null;
+  /** Base URL of the printer's web interface (Moonraker / OctoPrint). */
+  host?: string | null;
 }
 
 export interface FilamentSpool {
